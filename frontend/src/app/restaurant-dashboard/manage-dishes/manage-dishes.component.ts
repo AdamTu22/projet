@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { CategoryRef, Dish, DishPayload } from '../../core/models/dish.model';
 import { CategoryService } from '../../core/services/category.service';
 import { DishService } from '../../core/services/dish.service';
@@ -14,7 +15,7 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
   selector: 'app-manage-dishes',
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, RouterLink],
   templateUrl: './manage-dishes.component.html',
   styleUrl: './manage-dishes.component.css',
 })

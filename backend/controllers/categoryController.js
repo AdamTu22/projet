@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const Restaurant = require('../models/Restaurant');
+const Dish = require('../models/Dish');
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -76,6 +77,18 @@ exports.deleteCategory = async (req, res) => {
     if (!category) return res.status(404).json({ message: 'Catégorie introuvable' });
     if (!(await canManage(req.user, category.restaurant))) {
       return res.status(403).json({ message: 'Vous ne pouvez pas supprimer cette catégorie' });
+    }
+    // Une catégorie encore utilisée ne peut pas être supprimée
+    if (category.restaurant) {
+      const nbPlats = await Dish.countDocuments({ categorie: category._id });
+      if (nbPlats > 0) {
+        return res.status(400).json({ message: `Impossible de supprimer : ${nbPlats} plat(s) utilisent cette catégorie` });
+      }
+    } else {
+      const nbRestos = await Restaurant.countDocuments({ typeCuisine: category.nom });
+      if (nbRestos > 0) {
+        return res.status(400).json({ message: `Impossible de supprimer : ${nbRestos} restaurant(s) utilisent ce type de cuisine` });
+      }
     }
     await category.deleteOne();
     res.json({ message: 'Catégorie supprimée' });

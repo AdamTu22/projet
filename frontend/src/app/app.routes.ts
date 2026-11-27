@@ -18,11 +18,13 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { RestaurantDashboard } from './restaurant-dashboard/dashboard/dashboard';
 import { ManageDishesComponent } from './restaurant-dashboard/manage-dishes/manage-dishes.component';
 import { ManageOrders } from './restaurant-dashboard/manage-orders/manage-orders';
+import { MyRestaurantComponent } from './restaurant-dashboard/my-restaurant/my-restaurant.component';
 
 // Espace administrateur (Étudiants 1, 2 et 5)
 import { AdminStatistics } from './admin-dashboard/statistics/statistics';
 import { UsersComponent } from './admin-dashboard/users/users.component';
 import { AdminRestaurantsComponent } from './admin-dashboard/restaurants/admin-restaurants.component';
+import { AdminCategoriesComponent } from './admin-dashboard/categories/admin-categories.component';
 
 export const routes: Routes = [
   // ----- Public -----
@@ -40,6 +42,7 @@ export const routes: Routes = [
 
   // ----- Restaurateur -----
   { path: 'restaurant-dashboard', component: RestaurantDashboard, canActivate: [roleGuard('restaurateur')] },
+  { path: 'restaurant-dashboard/my-restaurant', component: MyRestaurantComponent, canActivate: [roleGuard('restaurateur')] },
   { path: 'restaurant-dashboard/manage-dishes', component: ManageDishesComponent, canActivate: [roleGuard('restaurateur', 'admin')] },
   { path: 'restaurant-dashboard/manage-orders', component: ManageOrders, canActivate: [roleGuard('restaurateur')] },
 
@@ -47,6 +50,8 @@ export const routes: Routes = [
   { path: 'admin-dashboard/statistics', component: AdminStatistics, canActivate: [roleGuard('admin')] },
   { path: 'admin-dashboard/users', component: UsersComponent, canActivate: [roleGuard('admin')] },
   { path: 'admin-dashboard/restaurants', component: AdminRestaurantsComponent, canActivate: [roleGuard('admin')] },
+  { path: 'admin-dashboard/categories', component: AdminCategoriesComponent, canActivate: [roleGuard('admin')] },
+  { path: 'admin-dashboard', redirectTo: 'admin-dashboard/statistics', pathMatch: 'full' },
 
   { path: '**', redirectTo: '' },
 ];

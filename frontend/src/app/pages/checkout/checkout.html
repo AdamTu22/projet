@@ -39,13 +39,19 @@
 
       <h2>Mode de paiement</h2>
 
-      <label>
+      <label class="d-block mb-1">
         <input
           type="radio"
           name="paymentMethod"
           value="livraison"
           [(ngModel)]="modePaiement">
         Paiement à la livraison
+      </label>
+
+      <!-- Paiement en ligne : extension facultative du cahier des charges (prestataire de paiement non intégré) -->
+      <label class="d-block text-muted">
+        <input type="radio" name="paymentMethod" value="en_ligne" disabled>
+        Paiement en ligne <small>(bientôt disponible)</small>
       </label>
 
       <p *ngIf="errorMessage" class="error-message">

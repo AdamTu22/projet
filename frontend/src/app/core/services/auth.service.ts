@@ -1,6 +1,6 @@
-// PROVISOIRE : écrit par l'Étudiant 3 en attendant le front de l'Étudiant 1 (non livré).
-// L'Étudiant 1 peut le garder, le compléter ou le remplacer en gardant les mêmes noms.
-// Utilisé par : navbar, guards, interceptor, login. Réponse du backend : { token, user: { _id, nom, prenom, email, role } }
+// Étudiant 1 : service d'authentification (connexion, inscription, profil).
+// Utilisé par : navbar, guards, interceptor, login, register, profile.
+// Réponse du backend : { token, user: { _id, nom, prenom, email, telephone, role } }
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
@@ -12,7 +12,10 @@ export interface AuthUser {
   nom: string;
   prenom: string;
   email: string;
+  telephone?: string;
   role: Role;
+  isActive?: boolean;
+  createdAt?: string;
 }
 
 const TOKEN_KEY = 'fe_token';
@@ -34,7 +37,7 @@ export class AuthService {
     );
   }
 
-  // Inscription (POST /api/auth/register) : à brancher sur la page register de l'Étudiant 1
+  // Inscription (POST /api/auth/register) : le compte créé a le rôle client
   register(data: { nom: string; prenom: string; email: string; telephone: string; password: string; confirmPassword: string }): Observable<{ token: string; user: AuthUser }> {
     return this.http.post<{ token: string; user: AuthUser }>(`${environment.apiUrl}/auth/register`, data).pipe(
       tap(({ token, user }) => {
@@ -43,6 +46,29 @@ export class AuthService {
         this.currentUser.set(user);
       })
     );
+  }
+
+  // Profil complet de l'utilisateur connecté (GET /api/auth/me)
+  getMe(): Observable<{ user: AuthUser }> {
+    return this.http.get<{ user: AuthUser }>(`${environment.apiUrl}/auth/me`);
+  }
+
+  // Modifier nom, prénom, téléphone (PUT /api/users/me)
+  updateProfile(data: { nom: string; prenom: string; telephone: string }): Observable<{ message: string; user: AuthUser }> {
+    return this.http.put<{ message: string; user: AuthUser }>(`${environment.apiUrl}/users/me`, data).pipe(
+      tap(({ user }) => this.saveUser(user))
+    );
+  }
+
+  // Changer le mot de passe (PUT /api/users/me/password)
+  changePassword(currentPassword: string, newPassword: string): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${environment.apiUrl}/users/me/password`, { currentPassword, newPassword });
+  }
+
+  // Met à jour l'utilisateur gardé dans le navigateur (après modification du profil)
+  saveUser(user: AuthUser): void {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this.currentUser.set(user);
   }
 
   logout(): void {
