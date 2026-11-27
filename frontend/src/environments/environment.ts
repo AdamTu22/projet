@@ -1,0 +1,6 @@
+// Configuration commune (Étudiant 5). Le backend tourne sur le port 3000.
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api',
+  uploadsUrl: 'http://localhost:3000', // Dish.image est stocké comme "/uploads/dishes/xxx.jpg"
+};

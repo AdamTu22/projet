@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  actor C as Client
+  participant F as Front Angular
+  participant A as API Express
+  participant DB as MongoDB
+
+  C->>F: Ajoute des plats au panier
+  F->>F: CartService (un seul restaurant)
+  C->>F: Valide le panier (adresse, paiement)
+  F->>A: POST /api/orders { restaurant, articles, adresseLivraison }
+  A->>A: protect + authorizeRoles('client')
+  A->>DB: Restaurant.findById(restaurant)
+  DB-->>A: Restaurant
+  alt Restaurant inexistant ou non validé
+    A-->>F: 404 Restaurant introuvable
+  else Restaurant fermé (isOpen = false)
+    A-->>F: 400 Restaurant fermé
+  else Restaurant validé et ouvert
+    loop Pour chaque article
+      A->>DB: Dish.findById(plat)
+      DB-->>A: Plat (nom, prix, disponible)
+      A->>A: Vérifier restaurant, disponibilité, quantité ≥ 1<br/>(sinon 400)
+    end
+    A->>A: sousTotal = Σ prix × quantité<br/>total = sousTotal + fraisLivraison
+    A->>DB: Order.create({ statut: 'en_attente' })
+    DB-->>A: Commande créée
+    A-->>F: 201 { commande }
+    F->>F: Vider le panier
+    F-->>C: Confirmation, redirection vers « Mes commandes »
+  end

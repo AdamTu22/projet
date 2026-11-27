@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor R as Restaurateur
+  participant F as Front Angular
+  participant A as API Express
+  participant DB as MongoDB
+
+  R->>F: Ouvre « Gestion des commandes »
+  F->>A: GET /api/orders/restaurant
+  A->>DB: Restaurant.find({ owner: user })
+  A->>DB: Order.find({ restaurant ∈ mes restaurants })
+  DB-->>A: Commandes
+  A-->>F: 200 [commandes]
+  R->>F: Clique « Accepter » (ou étape suivante)
+  F->>A: PUT /api/orders/:id/status { statut }
+  A->>A: protect + authorizeRoles('restaurateur','admin')
+  A->>DB: Order.findById(id) + restaurant
+  DB-->>A: Commande
+  alt Pas son restaurant
+    A-->>F: 403 Accès refusé
+  else Transition non autorisée
+    Note right of A: en_attente → acceptee | annulee<br/>acceptee → en_preparation | annulee<br/>en_preparation → en_livraison<br/>en_livraison → livree
+    A-->>F: 400 Transition invalide
+  else Transition valide
+    A->>DB: order.save()
+    A-->>F: 200 { commande mise à jour }
+    F-->>R: Statut affiché à jour
+  end

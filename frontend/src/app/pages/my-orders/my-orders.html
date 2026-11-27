@@ -1,0 +1,103 @@
+
+<div class="orders-container">
+
+  <h1>Mes commandes</h1>
+  <p class="subtitle">Consultez vos commandes et suivez leur livraison.</p>
+
+  <div class="filter-container">
+    <label for="statusFilter">Filtrer par statut :</label>
+
+    <select id="statusFilter" [(ngModel)]="selectedStatus">
+      <option *ngFor="let status of statuses" [value]="status.value">
+        {{ status.label }}
+      </option>
+    </select>
+  </div>
+
+  <p *ngIf="loading">Chargement des commandes...</p>
+
+  <p *ngIf="errorMessage" class="cancelled-message">
+    {{ errorMessage }}
+  </p>
+
+  <div *ngIf="!loading && !errorMessage && filteredOrders.length === 0"
+       class="empty-orders">
+    <h2>Aucune commande</h2>
+    <p>Aucune commande ne correspond à ce statut.</p>
+  </div>
+
+  <div *ngFor="let order of filteredOrders" class="order-card">
+
+    <div class="order-header">
+      <h2>Commande #{{ order._id }}</h2>
+
+      <span class="status"
+            [ngClass]="order.statut">
+        {{ getStatusLabel(order.statut) }}
+      </span>
+    </div>
+
+    <p *ngIf="order.restaurant?.nom"><strong>Restaurant :</strong> {{ order.restaurant.nom }}</p>
+    <p><strong>Date :</strong> {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+
+    <p><strong>Produits :</strong></p>
+
+    <ul>
+  <li *ngFor="let item of order.articles">
+  <strong>{{ item.nom }}</strong>
+  — Quantité : {{ item.quantite }}
+  — Prix unitaire : {{ item.prixUnitaire }} DT
+  — Total : {{ item.prixUnitaire * item.quantite }} DT
+</li>
+    </ul>
+
+    <p><strong>Adresse :</strong> {{ order.adresseLivraison }}</p>
+
+    <p *ngIf="order.remarque"><strong>Remarque :</strong> {{ order.remarque }}</p>
+
+    <p><strong>Paiement :</strong> À la livraison</p>
+
+    <div class="tracking" *ngIf="order.statut !== 'annulee'">
+      <h3>Suivi de la commande</h3>
+
+      <div class="progress-container">
+        <div class="progress-step" [class.active]="getProgress(order.statut) >= 1">
+          <span>1</span>
+          <p>Reçue</p>
+        </div>
+
+        <div class="progress-step" [class.active]="getProgress(order.statut) >= 2">
+          <span>2</span>
+          <p>Acceptée</p>
+        </div>
+
+        <div class="progress-step" [class.active]="getProgress(order.statut) >= 3">
+          <span>3</span>
+          <p>Préparation</p>
+        </div>
+
+        <div class="progress-step" [class.active]="getProgress(order.statut) >= 4">
+          <span>4</span>
+          <p>Livraison</p>
+        </div>
+
+        <div class="progress-step" [class.active]="getProgress(order.statut) >= 5">
+          <span>5</span>
+          <p>Livrée</p>
+        </div>
+      </div>
+    </div>
+
+    <p *ngIf="order.statut === 'annulee'" class="cancelled-message">
+      Cette commande a été annulée.
+    </p>
+
+    <div class="order-footer">
+      <p>Sous-total : {{ order.sousTotal }} DT</p>
+      <p>Frais de livraison : {{ order.fraisLivraison }} DT</p>
+      <h3>Total : {{ order.total }} DT</h3>
+    </div>
+
+  </div>
+
+</div>

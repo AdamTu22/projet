@@ -1,0 +1,73 @@
+classDiagram
+  direction LR
+  class User {
+    +ObjectId _id
+    +String nom
+    +String prenom
+    +String email «unique»
+    +String telephone
+    +String password «haché, bcrypt»
+    +String role : client | restaurateur | admin
+    +Boolean isActive
+    +Date createdAt
+  }
+  class Restaurant {
+    +ObjectId _id
+    +String nom
+    +String description
+    +String adresse
+    +String typeCuisine
+    +String image
+    +Number fraisLivraison
+    +String horaires
+    +Boolean isOpen
+    +String statut : en_attente | valide | suspendu
+    +ObjectId owner
+    +Date createdAt
+  }
+  class Category {
+    +ObjectId _id
+    +String nom
+    +String description
+    +ObjectId restaurant «null = catégorie de cuisine»
+  }
+  class Dish {
+    +ObjectId _id
+    +String nom
+    +String description
+    +Number prix
+    +String image
+    +Boolean disponible
+    +ObjectId categorie
+    +ObjectId restaurant
+  }
+  class Order {
+    +ObjectId _id
+    +ObjectId client
+    +ObjectId restaurant
+    +Article[] articles
+    +String adresseLivraison
+    +String remarque
+    +Number sousTotal
+    +Number fraisLivraison
+    +Number total
+    +String modePaiement : livraison | en_ligne
+    +String statut
+    +Date createdAt
+  }
+  class Article {
+    <<sous-document>>
+    +ObjectId plat
+    +String nom
+    +Number quantite
+    +Number prixUnitaire
+  }
+
+  User "1" --> "0..*" Restaurant : possède (restaurateur)
+  User "1" --> "0..*" Order : passe (client)
+  Restaurant "1" --> "0..*" Dish : propose
+  Restaurant "1" --> "0..*" Category : définit
+  Category "1" --> "0..*" Dish : classe
+  Restaurant "1" --> "0..*" Order : reçoit
+  Order "1" *-- "1..*" Article : contient
+  Article "0..*" --> "1" Dish : référence

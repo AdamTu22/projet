@@ -1,0 +1,79 @@
+<section class="restaurant-menu" aria-labelledby="menu-title">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 id="menu-title" class="h4 mb-0">Menu</h2>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <input
+        type="search"
+        class="form-control form-control-sm search"
+        placeholder="Rechercher un plat…"
+        aria-label="Rechercher un plat"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+      <div class="form-check form-switch mb-0">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="onlyAvailable"
+          [ngModel]="onlyAvailable()"
+          (ngModelChange)="onlyAvailable.set($event)"
+        />
+        <label class="form-check-label small" for="onlyAvailable">Disponibles uniquement</label>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-success" role="status"><span class="visually-hidden">Chargement…</span></div>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="load(restaurantId())">Réessayer</button>
+    </div>
+  } @else if (sections().length === 0) {
+    <p class="text-body-secondary py-4 text-center">Ce restaurant n'a pas encore de plats.</p>
+  } @else {
+    <nav class="category-nav mb-3" aria-label="Catégories du menu">
+      <ul class="nav nav-pills flex-nowrap">
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="activeCategory() === 'all'" (click)="activeCategory.set('all')">
+            Tout
+          </button>
+        </li>
+        @for (s of sections(); track s.categorie._id) {
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link"
+              [class.active]="activeCategory() === s.categorie._id"
+              (click)="activeCategory.set(s.categorie._id)"
+            >
+              {{ s.categorie.nom }} <span class="badge rounded-pill text-bg-light ms-1">{{ s.plats.length }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    @for (section of visibleSections(); track section.categorie._id) {
+      <div class="mb-4">
+        <h3 class="h5 border-bottom pb-1 mb-3">{{ section.categorie.nom }}</h3>
+        <div class="row g-3">
+          @for (dish of section.plats; track dish._id) {
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+              <app-dish-card [dish]="dish" (add)="addToCart($event)" />
+            </div>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="text-body-secondary py-4 text-center">Aucun plat ne correspond à votre recherche.</p>
+    }
+  }
+
+  @if (toast()) {
+    <div class="menu-toast alert alert-success shadow-sm mb-0" role="status">✓ {{ toast() }}</div>
+  }
+</section>

@@ -1,0 +1,27 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h2 class="fw-bold">Commandes reçues</h2><p class="text-muted mb-0">Consultez et faites évoluer les commandes.</p></div>
+    <button class="btn btn-outline-success" (click)="load()">Actualiser</button>
+  </div>
+  <div *ngIf="error" class="alert alert-warning">{{error}}</div>
+  <div *ngIf="!orders.length && !error" class="empty">Aucune commande pour le moment.</div>
+  <article class="order-card mb-3" *ngFor="let order of orders">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div><h5 class="mb-1">Commande #{{order._id.slice(-6)}}</h5><div class="text-muted">{{customerName(order)}} · {{order.restaurant?.nom}} · {{order.createdAt | date:'short'}}</div></div>
+      <span class="status">{{label(order.statut)}}</span>
+    </div>
+    <hr>
+    <div *ngFor="let item of order.articles" class="d-flex justify-content-between py-1">
+      <span>{{item.quantite}} × {{item.nom}}</span><strong>{{item.prixUnitaire * item.quantite | number:'1.2-2'}} DT</strong>
+    </div>
+    <p class="text-muted mt-2 mb-1" *ngIf="order.adresseLivraison">Adresse : {{order.adresseLivraison}}</p>
+    <p class="text-muted mb-1" *ngIf="order.remarque">Remarque : {{order.remarque}}</p>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <strong>Sous-total {{order.sousTotal}} DT + livraison {{order.fraisLivraison}} DT = {{order.total | number:'1.2-2'}} DT</strong>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-sm btn-success" *ngFor="let st of nextStatuses(order.statut)"
+          [disabled]="busyId===order._id" (click)="update(order,st)">{{ st === 'annulee' ? 'Refuser / annuler' : label(st) }}</button>
+      </div>
+    </div>
+  </article>
+</div>

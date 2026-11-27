@@ -1,0 +1,8 @@
+.filter-input { width: auto; min-width: 180px; flex: 1 1 180px; max-width: 260px; }
+.thumb-col { width: 64px; }
+.thumb { width: 48px; height: 48px; object-fit: cover; border-radius: .375rem; }
+.thumb-placeholder { display: flex; align-items: center; justify-content: center; background: #f3f1ee; font-size: 1.4rem; border-radius: .375rem; }
+.thumb.thumb-placeholder { width: 48px; height: 48px; }
+.preview { width: 72px; height: 72px; object-fit: cover; border-radius: .5rem; flex-shrink: 0; }
+.row-unavailable td { color: #6c757d; }
+.form-panel { position: sticky; top: 1rem; }

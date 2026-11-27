@@ -1,0 +1,65 @@
+
+<div class="checkout-container">
+  <h1>Finaliser ma commande</h1>
+
+  <div *ngIf="items.length === 0" class="empty-cart">
+    <h2>Votre panier est vide</h2>
+    <p>Ajoutez des produits avant de commander.</p>
+  </div>
+
+  <div *ngIf="items.length > 0">
+    <h2>Récapitulatif de la commande</h2>
+
+    <div *ngFor="let item of items" class="order-item">
+      <span>{{ item.nom }} × {{ item.quantite }}</span>
+      <span>{{ item.prixUnitaire * item.quantite }} DT</span>
+    </div>
+
+    <p>Sous-total : {{ subtotal }} DT</p>
+    <p>Frais de livraison : {{ deliveryFee }} DT</p>
+    <h3>Total : {{ total }} DT</h3>
+
+    <form>
+      <h2>Informations de livraison</h2>
+
+      <label>Adresse de livraison</label>
+      <textarea
+        name="adresseLivraison"
+        [(ngModel)]="adresseLivraison"
+        placeholder="Entrez votre adresse"
+        required>
+      </textarea>
+
+      <label>Note (facultatif)</label>
+      <textarea
+        name="remarque"
+        [(ngModel)]="remarque"
+        placeholder="Exemple : sans oignon">
+      </textarea>
+
+      <h2>Mode de paiement</h2>
+
+      <label>
+        <input
+          type="radio"
+          name="paymentMethod"
+          value="livraison"
+          [(ngModel)]="modePaiement">
+        Paiement à la livraison
+      </label>
+
+      <p *ngIf="errorMessage" class="error-message">
+  {{ errorMessage }}
+</p>
+
+      <button
+  type="button"
+  (click)="placeOrder()"
+  [disabled]="!adresseLivraison.trim() || items.length === 0 || isSubmitting">
+
+  {{ isSubmitting ? 'Envoi en cours...' : 'Valider la commande' }}
+
+</button>
+    </form>
+  </div>
+</div>

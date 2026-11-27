@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor Ad as Administrateur
+  participant F as Front Angular
+  participant A as API Express
+  participant DB as MongoDB
+
+  Ad->>F: Ouvre « Gestion des restaurants »
+  F->>A: GET /api/restaurants/admin/all?statut=en_attente
+  A->>A: protect + authorizeRoles('admin')
+  A->>DB: Restaurant.find({ statut: 'en_attente' })
+  DB-->>A: Restaurants
+  A-->>F: 200 [restaurants]
+  Ad->>F: Clique « Valider » ou « Suspendre »
+  F->>A: PATCH /api/restaurants/:id/status { statut }
+  A->>DB: Restaurant.findByIdAndUpdate(id, { statut })
+  DB-->>A: Restaurant mis à jour
+  A-->>F: 200 { restaurant }
+  F-->>Ad: Liste rafraîchie
+  Note over F,DB: Seuls les restaurants « valide » apparaissent<br/>dans la liste publique et acceptent des commandes

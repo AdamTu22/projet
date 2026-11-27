@@ -1,0 +1,41 @@
+<!-- NOTE INTÉGRATION : le gabarit livré par l'Étudiant 4 était vide ("cart works!").
+     Il a été écrit à partir de cart.ts et des classes de cart.css. À relire par l'Étudiant 4. -->
+<div class="cart-container">
+  <h1>Mon panier</h1>
+
+  <div *ngIf="items.length === 0" class="empty-cart">
+    <h2>Votre panier est vide</h2>
+    <p>Choisissez un restaurant et ajoutez des plats.</p>
+    <a routerLink="/restaurants" class="btn btn-primary">Voir les restaurants</a>
+  </div>
+
+  <div *ngIf="items.length > 0">
+    <p *ngIf="restaurant">Restaurant : <strong>{{ restaurant.nom }}</strong></p>
+
+    <div *ngFor="let item of items" class="cart-item">
+      <div class="item-info">
+        <h3>{{ item.nom }}</h3>
+        <p>Prix unitaire : {{ item.prixUnitaire }} DT</p>
+      </div>
+
+      <div class="quantity">
+        <button type="button" (click)="updateQuantity(item.plat, item.quantite - 1)" [disabled]="item.quantite <= 1">−</button>
+        <span>{{ item.quantite }}</span>
+        <button type="button" (click)="updateQuantity(item.plat, item.quantite + 1)">+</button>
+      </div>
+
+      <strong>{{ item.prixUnitaire * item.quantite }} DT</strong>
+
+      <button type="button" class="remove-btn" (click)="removeItem(item.plat)">Supprimer</button>
+    </div>
+
+    <div class="cart-summary">
+      <p>Sous-total : {{ subtotal }} DT</p>
+      <p>Frais de livraison : {{ deliveryFee }} DT</p>
+      <h2>Total à payer : {{ total }} DT</h2>
+
+      <button type="button" class="clear-btn me-2" (click)="clearCart()">Vider le panier</button>
+      <a routerLink="/checkout" class="btn btn-success">Commander</a>
+    </div>
+  </div>
+</div>

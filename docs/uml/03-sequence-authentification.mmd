@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant F as Front Angular
+  participant A as API Express
+  participant DB as MongoDB
+
+  U->>F: Saisit email + mot de passe
+  F->>A: POST /api/auth/login
+  A->>A: Valider les champs (express-validator)
+  A->>DB: User.findOne({ email }) + password
+  DB-->>A: Utilisateur
+  A->>A: bcrypt.compare(motDePasse, hash)
+  alt Utilisateur inexistant ou mot de passe faux
+    A-->>F: 401 Email ou mot de passe incorrect
+    F-->>U: Message d'erreur
+  else Compte désactivé (isActive = false)
+    A-->>F: 403 Votre compte est désactivé
+    F-->>U: Message d'erreur
+  else Identifiants corrects
+    A->>A: Génération du JWT (jsonwebtoken)
+    A-->>F: 200 { token, user }
+    F->>F: Stocke le token (localStorage)
+    F-->>U: Redirection selon le rôle
+  end
+  Note over F,A: Ensuite, chaque requête porte l'en-tête<br/>Authorization: Bearer <token> (intercepteur)

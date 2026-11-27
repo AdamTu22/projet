@@ -1,0 +1,213 @@
+<div class="manage-dishes">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Gestion des plats</h1>
+      @if (restaurantId()) {
+        <small class="text-body-secondary">{{ stats().total }} plats · {{ stats().disponibles }} disponibles</small>
+      }
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      @if (restaurants().length > 1) {
+        <select
+          class="form-select form-select-sm"
+          aria-label="Choisir un restaurant"
+          [value]="restaurantId()"
+          (change)="selectRestaurant($any($event.target).value)"
+        >
+          @for (r of restaurants(); track r._id) {
+            <option [value]="r._id">{{ r.nom }}</option>
+          }
+        </select>
+      } @else if (restaurants().length === 1) {
+        <span class="fw-semibold">{{ restaurants()[0].nom }}</span>
+      }
+      @if (restaurantId()) {
+        <button type="button" class="btn btn-success btn-sm text-nowrap" (click)="openCreate()" [disabled]="!categories().length">
+          + Nouveau plat
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-danger alert-dismissible">
+      {{ error() }}
+      <button type="button" class="btn-close" aria-label="Fermer" (click)="error.set(null)"></button>
+    </div>
+  }
+  @if (success()) {
+    <div class="alert alert-success py-2" role="status">✓ {{ success() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5"><div class="spinner-border text-success" role="status"><span class="visually-hidden">Chargement…</span></div></div>
+  } @else if (!restaurants().length) {
+    <p class="text-body-secondary text-center py-5">Vous n'avez pas encore de restaurant. Contactez l'administrateur.</p>
+  } @else {
+    @if (!categories().length) {
+      <div class="alert alert-warning">Ce restaurant n'a aucune catégorie. Créez d'abord une catégorie (Entrées, Pizzas…) pour ajouter des plats.</div>
+    }
+
+    <div class="row g-4">
+      <div [class]="formOpen() ? 'col-lg-7' : 'col-12'">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <input
+            type="search"
+            class="form-control form-control-sm filter-input"
+            placeholder="Rechercher…"
+            aria-label="Rechercher un plat"
+            [value]="filterText()"
+            (input)="filterText.set($any($event.target).value)"
+          />
+          <select
+            class="form-select form-select-sm filter-input"
+            aria-label="Filtrer par catégorie"
+            [value]="filterCategory()"
+            (change)="filterCategory.set($any($event.target).value)"
+          >
+            <option value="all">Toutes les catégories</option>
+            @for (c of categories(); track c._id) {
+              <option [value]="c._id">{{ c.nom }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle table-hover">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" class="thumb-col"><span class="visually-hidden">Image</span></th>
+                <th scope="col">Plat</th>
+                <th scope="col" class="d-none d-md-table-cell">Catégorie</th>
+                <th scope="col" class="text-end">Prix</th>
+                <th scope="col" class="text-center">Disponible</th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (dish of filteredDishes(); track dish._id) {
+                <tr [class.table-active]="editing()?._id === dish._id" [class.row-unavailable]="!dish.disponible">
+                  <td>
+                    @if (imageUrl(dish)) {
+                      <img [src]="imageUrl(dish)" [alt]="dish.nom" class="thumb" />
+                    } @else {
+                      <div class="thumb thumb-placeholder" aria-hidden="true">🍽️</div>
+                    }
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ dish.nom }}</div>
+                    @if (!dish.disponible) {
+                      <span class="badge text-bg-secondary">Indisponible</span>
+                    }
+                    <div class="small text-body-secondary d-md-none">{{ categoryOf(dish).nom }}</div>
+                  </td>
+                  <td class="d-none d-md-table-cell">{{ categoryOf(dish).nom }}</td>
+                  <td class="text-end text-nowrap">{{ dish.prix | number: '1.0-3' }} DT</td>
+                  <td class="text-center">
+                    <div class="form-check form-switch d-inline-block mb-0">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        [checked]="dish.disponible"
+                        [disabled]="isBusy(dish._id)"
+                        (change)="toggleAvailability(dish)"
+                        [attr.aria-label]="'Disponibilité de ' + dish.nom"
+                      />
+                    </div>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(dish)" [disabled]="isBusy(dish._id)">
+                      Modifier
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="remove(dish)" [disabled]="isBusy(dish._id)">
+                      Supprimer
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="text-center text-body-secondary py-4">
+                    {{ dishes().length ? 'Aucun plat ne correspond au filtre.' : 'Aucun plat pour le moment.' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (formOpen()) {
+        <div class="col-lg-5">
+          <form class="card shadow-sm form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h2 class="h6 mb-0">{{ editing() ? 'Modifier « ' + editing()!.nom + ' »' : 'Nouveau plat' }}</h2>
+              <button type="button" class="btn-close" aria-label="Fermer le formulaire" (click)="closeForm()"></button>
+            </div>
+            <div class="card-body">
+              @if (formError()) {
+                <div class="alert alert-danger py-2">{{ formError() }}</div>
+              }
+
+              <div class="mb-3">
+                <label for="nom" class="form-label">Nom *</label>
+                <input id="nom" class="form-control" formControlName="nom" [class.is-invalid]="invalid('nom')" />
+                <div class="invalid-feedback">Le nom est obligatoire (100 caractères max).</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" class="form-control" rows="3" formControlName="description" [class.is-invalid]="invalid('description')"></textarea>
+                <div class="invalid-feedback">1000 caractères maximum.</div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-sm-5">
+                  <label for="prix" class="form-label">Prix (DT) *</label>
+                  <input id="prix" type="number" min="0" step="0.5" class="form-control" formControlName="prix" [class.is-invalid]="invalid('prix')" />
+                  <div class="invalid-feedback">Prix obligatoire et positif.</div>
+                </div>
+                <div class="col-sm-7">
+                  <label for="categorie" class="form-label">Catégorie *</label>
+                  <select id="categorie" class="form-select" formControlName="categorie" [class.is-invalid]="invalid('categorie')">
+                    @for (c of categories(); track c._id) {
+                      <option [value]="c._id">{{ c.nom }}</option>
+                    }
+                  </select>
+                  <div class="invalid-feedback">Choisissez une catégorie.</div>
+                </div>
+              </div>
+
+              <div class="form-check form-switch mb-3">
+                <input id="disponible" class="form-check-input" type="checkbox" role="switch" formControlName="disponible" />
+                <label for="disponible" class="form-check-label">Disponible à la commande</label>
+              </div>
+
+              <div class="mb-1">
+                <label for="image" class="form-label">Photo</label>
+                <div class="d-flex gap-3 align-items-center">
+                  @if (imagePreview()) {
+                    <img [src]="imagePreview()" alt="Aperçu" class="preview" />
+                  } @else {
+                    <div class="preview thumb-placeholder" aria-hidden="true">🍽️</div>
+                  }
+                  <input id="image" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" />
+                </div>
+                <div class="form-text">JPEG, PNG ou WebP, 2 Mo max.</div>
+              </div>
+            </div>
+            <div class="card-footer d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeForm()">Annuler</button>
+              <button type="submit" class="btn btn-success btn-sm" [disabled]="saving()">
+                @if (saving()) {
+                  <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                }
+                {{ editing() ? 'Enregistrer' : 'Ajouter' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+  }
+</div>

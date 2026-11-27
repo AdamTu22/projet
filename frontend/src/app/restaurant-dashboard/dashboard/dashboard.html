@@ -1,0 +1,29 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h2 class="fw-bold mb-1">Tableau de bord restaurateur</h2><p class="text-muted mb-0">Vue générale de votre activité</p></div>
+    <button class="btn btn-outline-success" (click)="load()">Actualiser</button>
+  </div>
+  <div *ngIf="error" class="alert alert-warning">{{ error }}</div>
+  <ng-container *ngIf="stats as s">
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-6 col-xl-3"><div class="stat-card"><span>Commandes totales</span><strong>{{s.totalOrders}}</strong></div></div>
+      <div class="col-12 col-md-6 col-xl-3"><div class="stat-card"><span>En attente</span><strong>{{s.pendingOrders}}</strong></div></div>
+      <div class="col-12 col-md-6 col-xl-3"><div class="stat-card"><span>Acceptées</span><strong>{{s.acceptedOrders}}</strong></div></div>
+      <div class="col-12 col-md-6 col-xl-3"><div class="stat-card"><span>Chiffre d'affaires</span><strong>{{money(s.revenue)}}</strong></div></div>
+    </div>
+    <section class="panel">
+      <h4 class="fw-bold mb-3">Plats les plus commandés</h4>
+      <div *ngIf="!s.popularDishes.length" class="text-muted">Aucune vente enregistrée.</div>
+      <div class="table-responsive" *ngIf="s.popularDishes.length">
+        <table class="table align-middle">
+          <thead><tr><th>Plat</th><th>Quantité vendue</th><th>Chiffre d'affaires</th></tr></thead>
+          <tbody><tr *ngFor="let dish of s.popularDishes">
+            <td>{{dish.name || 'Plat'}}</td><td>{{dish.quantity}}</td><td>{{money(dish.revenue)}}</td>
+          </tr></tbody>
+        </table>
+      </div>
+    </section>
+    <a class="btn btn-success mt-3 me-2" routerLink="/restaurant-dashboard/manage-orders">Gérer les commandes</a>
+    <a class="btn btn-outline-success mt-3" routerLink="/restaurant-dashboard/manage-dishes">Gérer le menu</a>
+  </ng-container>
+</div>

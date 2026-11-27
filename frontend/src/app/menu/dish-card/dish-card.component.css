@@ -1,0 +1,7 @@
+.dish-card { position: relative; overflow: hidden; transition: box-shadow .15s ease; }
+.dish-card:hover { box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .08); }
+.dish-img { height: 150px; object-fit: cover; }
+.placeholder-img { display: flex; align-items: center; justify-content: center; font-size: 2.5rem; background: #f3f1ee; }
+.status-badge { position: absolute; top: .5rem; left: .5rem; }
+.unavailable .dish-img, .unavailable .card-body { opacity: .55; filter: grayscale(.6); }
+.price { color: #198754; }
