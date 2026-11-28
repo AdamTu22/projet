@@ -11,40 +11,81 @@ import { AuthService } from '../../core/services/auth.service';
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  styles: [`
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      padding: 40px 16px;
+    }
+    .auth-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 440px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .auth-logo { font-size: 2.4rem; margin-bottom: .5rem; }
+    .auth-title { font-family: 'Poppins',sans-serif; font-weight: 800; font-size: 1.7rem; margin-bottom: .2rem; }
+    .auth-sub   { color: #888; font-size: .92rem; margin-bottom: 1.8rem; }
+    .form-label { font-weight: 700; font-size: .88rem; color: #444; }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #FF6B2B, #e55a1a);
+      color: #fff; border: none; border-radius: 12px;
+      padding: 13px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+      margin-top: .5rem;
+    }
+    .btn-submit:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,43,.35); }
+    .btn-submit:disabled { opacity: .65; cursor: not-allowed; }
+    .demo-box { background: #f8f9fa; border-radius: 12px; padding: 1rem 1.1rem; margin-top: 1.4rem; font-size: .85rem; }
+    .demo-box strong { display: block; margin-bottom: .4rem; color: #333; }
+    .demo-btn { background: none; border: 1.5px solid #dee2e6; border-radius: 8px; padding: 3px 10px; font-size: .82rem; font-weight: 600; cursor: pointer; color: #555; transition: all .2s; }
+    .demo-btn:hover { border-color: #FF6B2B; color: #FF6B2B; }
+    .link { color: #FF6B2B; font-weight: 700; text-decoration: none; }
+    .link:hover { text-decoration: underline; }
+  `],
   template: `
-    <div class="container py-5">
-      <div class="card shadow-sm mx-auto" style="max-width: 420px">
-        <div class="card-body p-4">
-          <h1 class="h4 mb-1 text-center">Connexion</h1>
-          <p class="text-muted text-center small mb-4">Accédez à votre espace FoodExpress</p>
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="text-center">
+          <div class="auth-logo">🍔</div>
+          <h1 class="auth-title">Connexion</h1>
+          <p class="auth-sub">Accédez à votre espace FoodExpress</p>
+        </div>
 
-          <div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+        <div *ngIf="error" class="alert alert-danger py-2" style="border-radius:10px; font-size:.9rem">{{ error }}</div>
 
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="mb-3">
-              <label class="form-label" for="email">Email</label>
-              <input id="email" type="email" class="form-control" formControlName="email" autocomplete="username"
-                     [class.is-invalid]="invalid('email')" />
-              <div class="invalid-feedback">Saisissez une adresse email valide.</div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="password">Mot de passe</label>
-              <input id="password" type="password" class="form-control" formControlName="password" autocomplete="current-password"
-                     [class.is-invalid]="invalid('password')" />
-              <div class="invalid-feedback">Le mot de passe est obligatoire.</div>
-            </div>
-            <button class="btn btn-success w-100" type="submit" [disabled]="loading">
-              {{ loading ? 'Connexion...' : 'Se connecter' }}
-            </button>
-          </form>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="email">Adresse email</label>
+            <input id="email" type="email" class="form-control" formControlName="email" autocomplete="username"
+                   [class.is-invalid]="invalid('email')" placeholder="exemple@email.com" />
+            <div class="invalid-feedback">Saisissez une adresse email valide.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Mot de passe</label>
+            <input id="password" type="password" class="form-control" formControlName="password" autocomplete="current-password"
+                   [class.is-invalid]="invalid('password')" placeholder="••••••••" />
+            <div class="invalid-feedback">Le mot de passe est obligatoire.</div>
+          </div>
+          <button class="btn-submit" type="submit" [disabled]="loading">
+            {{ loading ? '⏳ Connexion...' : 'Se connecter →' }}
+          </button>
+        </form>
 
-          <p class="mt-3 mb-0 text-center small">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+        <p class="mt-3 mb-0 text-center" style="font-size:.9rem">
+          Pas encore de compte ? <a class="link" routerLink="/register">Créer un compte</a>
+        </p>
 
-          <div class="border-top mt-3 pt-3 small text-muted">
-            Comptes de démonstration (mot de passe <code>Password123</code>) :
-            <button type="button" class="btn btn-link btn-sm p-0" (click)="fill('client@foodexpress.com')">client</button> ·
-            <button type="button" class="btn btn-link btn-sm p-0" (click)="fill('resto1@foodexpress.com')">restaurateur</button> ·
-            <button type="button" class="btn btn-link btn-sm p-0" (click)="fill('admin@foodexpress.com')">admin</button>
+        <div class="demo-box">
+          <strong>🧪 Comptes de démonstration (mot de passe : <code>Password123</code>)</strong>
+          <div class="d-flex flex-wrap gap-2 mt-1">
+            <button type="button" class="demo-btn" (click)="fill('client@foodexpress.com')">👤 Client</button>
+            <button type="button" class="demo-btn" (click)="fill('resto1@foodexpress.com')">🏪 Restaurateur</button>
+            <button type="button" class="demo-btn" (click)="fill('admin@foodexpress.com')">🛡️ Admin</button>
           </div>
         </div>
       </div>

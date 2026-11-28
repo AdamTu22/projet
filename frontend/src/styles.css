@@ -1,4 +1,122 @@
-/* Styles globaux (Bootstrap est chargé dans angular.json) */
-body {
-  background-color: #fafafa;
+/* ============================================================
+   FoodExpress – Global Styles
+   Bootstrap is loaded via angular.json.
+   ============================================================ */
+
+/* ---- CSS Variables ---- */
+:root {
+  --fe-orange:    #FF6B2B;
+  --fe-orange-dk: #e55a1a;
+  --fe-dark:      #1a1a2e;
+  --fe-dark2:     #16213e;
+  --fe-accent:    #0f3460;
+  --fe-light:     #f8f9fa;
+  --fe-muted:     #6c757d;
+  --fe-radius:    14px;
+  --fe-shadow:    0 4px 20px rgba(0,0,0,.08);
+  --fe-shadow-h:  0 8px 30px rgba(0,0,0,.14);
+  --transition:   all .25s ease;
 }
+
+/* ---- Base ---- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background-color: #f5f5f7;
+  color: #1a1a2e;
+  line-height: 1.65;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+}
+
+/* ---- Bootstrap overrides ---- */
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: .5rem 1.25rem;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background-color: var(--fe-orange);
+  border-color: var(--fe-orange);
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--fe-orange-dk);
+  border-color: var(--fe-orange-dk);
+  box-shadow: 0 4px 14px rgba(255,107,43,.35);
+}
+
+.btn-warning {
+  background-color: var(--fe-orange);
+  border-color: var(--fe-orange);
+  color: #fff;
+}
+.btn-warning:hover {
+  background-color: var(--fe-orange-dk);
+  border-color: var(--fe-orange-dk);
+  color: #fff;
+}
+
+.btn-outline-primary {
+  color: var(--fe-orange);
+  border-color: var(--fe-orange);
+}
+.btn-outline-primary:hover {
+  background-color: var(--fe-orange);
+  border-color: var(--fe-orange);
+}
+
+.btn-success {
+  background-color: #2ecc71;
+  border-color: #2ecc71;
+}
+.btn-success:hover {
+  background-color: #27ae60;
+  border-color: #27ae60;
+}
+
+/* ---- Cards ---- */
+.card {
+  border: none;
+  border-radius: var(--fe-radius);
+  box-shadow: var(--fe-shadow);
+  transition: var(--transition);
+  overflow: hidden;
+}
+.card:hover {
+  box-shadow: var(--fe-shadow-h);
+  transform: translateY(-3px);
+}
+
+/* ---- Badges ---- */
+.badge {
+  font-weight: 600;
+  letter-spacing: .3px;
+  border-radius: 8px;
+}
+
+/* ---- Spinner ---- */
+.spinner-border { color: var(--fe-orange); }
+
+/* ---- Form controls ---- */
+.form-control, .form-select {
+  border-radius: 10px;
+  border: 1.5px solid #dee2e6;
+  transition: var(--transition);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--fe-orange);
+  box-shadow: 0 0 0 3px rgba(255,107,43,.18);
+}
+
+/* ---- Utility ---- */
+.text-orange { color: var(--fe-orange) !important; }
+.bg-orange    { background-color: var(--fe-orange) !important; }
+.rounded-xl   { border-radius: var(--fe-radius) !important; }
+.shadow-card  { box-shadow: var(--fe-shadow) !important; }
+
