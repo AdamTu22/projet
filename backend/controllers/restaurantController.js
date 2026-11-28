@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Restaurant = require('../models/Restaurant');
+const User = require('../models/User');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
@@ -27,9 +28,12 @@ const buildListQuery = (query, baseFilter = {}) => {
   return { filter, page, limit, sort };
 };
 
-const paginate = async (filter, { page, limit, sort }) => {
+// withOwner : ajoute nom/prénom/email du propriétaire (liste admin uniquement)
+const paginate = async (filter, { page, limit, sort }, withOwner = false) => {
+  const find = Restaurant.find(filter);
+  if (withOwner) find.populate('owner', 'nom prenom email');
   const [data, total] = await Promise.all([
-    Restaurant.find(filter)
+    find
       .sort(sort)
       .skip((page - 1) * limit)
       .limit(limit)
@@ -60,13 +64,19 @@ exports.getMyRestaurants = async (req, res) => {
   }
 };
 
+// Renvoie le compte restaurateur correspondant à l'id, sinon null
+const findRestaurateur = async (id) => {
+  if (!isValidId(id)) return null;
+  return User.findOne({ _id: id, role: 'restaurateur' });
+};
+
 // GET /api/restaurants/admin/all  (admin : tous, filtre ?statut=en_attente)
 exports.getAllRestaurantsAdmin = async (req, res) => {
   try {
     const base = {};
     if (['en_attente', 'valide', 'suspendu'].includes(req.query.statut)) base.statut = req.query.statut;
     const q = buildListQuery(req.query, base);
-    res.json(await paginate(q.filter, q));
+    res.json(await paginate(q.filter, q, true));
   } catch (err) {
     res.status(500).json({ message: 'Erreur serveur', error: err.message });
   }
@@ -97,6 +107,13 @@ exports.createRestaurant = async (req, res) => {
   try {
     const data = pick(req.body, EDITABLE_FIELDS);
     data.owner = req.user.id;
+
+    // L'admin peut créer le restaurant pour un restaurateur (champ owner)
+    if (req.user.role === 'admin' && req.body.owner) {
+      const owner = await findRestaurateur(req.body.owner);
+      if (!owner) return res.status(400).json({ message: 'Le propriétaire doit être un compte restaurateur' });
+      data.owner = owner._id;
+    }
     // Le restaurateur doit attendre la validation ; l'admin crée un restaurant déjà validé
     data.statut = req.user.role === 'admin' ? 'valide' : 'en_attente';
 
@@ -120,7 +137,14 @@ exports.updateRestaurant = async (req, res) => {
       return res.status(403).json({ message: 'Vous ne pouvez modifier que vos propres restaurants' });
     }
 
-    Object.assign(restaurant, pick(req.body, EDITABLE_FIELDS)); // statut et owner jamais modifiables ici
+    Object.assign(restaurant, pick(req.body, EDITABLE_FIELDS)); // statut jamais modifiable ici
+
+    // Seul l'admin peut changer le propriétaire
+    if (req.user.role === 'admin' && req.body.owner && String(req.body.owner) !== String(restaurant.owner)) {
+      const owner = await findRestaurateur(req.body.owner);
+      if (!owner) return res.status(400).json({ message: 'Le propriétaire doit être un compte restaurateur' });
+      restaurant.owner = owner._id;
+    }
     await restaurant.save();
     res.json(restaurant);
   } catch (err) {

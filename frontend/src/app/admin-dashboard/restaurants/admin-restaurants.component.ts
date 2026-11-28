@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RestaurantService } from '../../core/services/restaurant.service';
 import { Category, Restaurant } from '../../core/models/restaurant.model';
+import { UserService } from '../../core/services/user.service';
+import { AuthUser } from '../../core/services/auth.service';
 
 @Component({
   // Angular 22 : OnPush par défaut. Eager = mise à jour automatique de l'affichage
@@ -31,12 +33,13 @@ import { Category, Restaurant } from '../../core/models/restaurant.model';
 
       <div class="table-responsive">
         <table class="table table-hover align-middle">
-          <thead><tr><th>Nom</th><th>Cuisine</th><th>Adresse</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+          <thead><tr><th>Nom</th><th>Cuisine</th><th class="d-none d-md-table-cell">Adresse</th><th class="d-none d-lg-table-cell">Propriétaire</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
           <tbody>
             <tr *ngFor="let r of restaurants">
               <td>{{ r.nom }}</td>
               <td>{{ r.typeCuisine }}</td>
-              <td>{{ r.adresse }}</td>
+              <td class="d-none d-md-table-cell">{{ r.adresse }}</td>
+              <td class="d-none d-lg-table-cell">{{ r.owner?.prenom }} {{ r.owner?.nom }}</td>
               <td>
                 <span class="badge" [ngClass]="{'bg-warning text-dark': r.statut==='en_attente','bg-success': r.statut==='valide','bg-danger': r.statut==='suspendu'}">
                   {{ labels[r.statut] }}
@@ -49,7 +52,7 @@ import { Category, Restaurant } from '../../core/models/restaurant.model';
                 <button class="btn btn-sm btn-outline-danger" (click)="remove(r)">Supprimer</button>
               </td>
             </tr>
-            <tr *ngIf="!restaurants.length"><td colspan="5" class="text-center text-muted">Aucun restaurant</td></tr>
+            <tr *ngIf="!restaurants.length"><td colspan="6" class="text-center text-muted">Aucun restaurant</td></tr>
           </tbody>
         </table>
       </div>
@@ -65,7 +68,11 @@ import { Category, Restaurant } from '../../core/models/restaurant.model';
               <select class="form-select" name="typeCuisine" [(ngModel)]="form.typeCuisine" required>
                 <option *ngFor="let c of categories" [value]="c.nom">{{ c.nom }}</option>
               </select></div>
-            <div class="col-md-8"><label class="form-label">Adresse *</label>
+            <div class="col-md-6"><label class="form-label">Propriétaire (restaurateur) *</label>
+              <select class="form-select" name="ownerId" [(ngModel)]="form.ownerId" required>
+                <option *ngFor="let u of restaurateurs" [value]="u._id">{{ u.prenom }} {{ u.nom }} ({{ u.email }})</option>
+              </select></div>
+            <div class="col-md-6"><label class="form-label">Adresse *</label>
               <input class="form-control" name="adresse" [(ngModel)]="form.adresse" required /></div>
             <div class="col-md-4"><label class="form-label">Horaires</label>
               <input class="form-control" name="horaires" [(ngModel)]="form.horaires" placeholder="10:00 - 23:00" /></div>
@@ -92,6 +99,7 @@ import { Category, Restaurant } from '../../core/models/restaurant.model';
 export class AdminRestaurantsComponent implements OnInit {
   restaurants: Restaurant[] = [];
   categories: Category[] = [];
+  restaurateurs: AuthUser[] = [];
   statusFilter = '';
   showForm = false;
   editingId: string | null = null;
@@ -100,11 +108,13 @@ export class AdminRestaurantsComponent implements OnInit {
   error = '';
   labels: Record<string, string> = { en_attente: 'En attente', valide: 'Validé', suspendu: 'Suspendu' };
 
-  constructor(private service: RestaurantService) {}
+  constructor(private service: RestaurantService, private users: UserService) {}
 
   ngOnInit() {
     this.load();
     this.service.getCategories().subscribe((c) => (this.categories = c));
+    // Comptes restaurateurs actifs, pour choisir le propriétaire d'un restaurant
+    this.users.getUsers({ role: 'restaurateur', isActive: 'true', limit: 100 }).subscribe((res) => (this.restaurateurs = res.users));
   }
 
   load() {
@@ -117,13 +127,14 @@ export class AdminRestaurantsComponent implements OnInit {
   openForm(r?: Restaurant) {
     this.editingId = r?._id ?? null;
     this.form = r
-      ? { ...r }
+      ? { ...r, ownerId: r.owner?._id || r.owner }
       : { isOpen: true, fraisLivraison: 0, horaires: '10:00 - 23:00' };
     this.showForm = true;
   }
 
   save() {
-    const { _id, statut, owner, createdAt, updatedAt, __v, ...body } = this.form;
+    const { _id, statut, owner, ownerId, createdAt, updatedAt, __v, ...rest } = this.form;
+    const body = { ...rest, owner: ownerId };
     const req = this.editingId
       ? this.service.update(this.editingId, body)
       : this.service.create(body);

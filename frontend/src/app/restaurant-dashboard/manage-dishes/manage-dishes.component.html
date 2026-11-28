@@ -42,10 +42,10 @@
   @if (loading()) {
     <div class="text-center py-5"><div class="spinner-border text-success" role="status"><span class="visually-hidden">Chargement…</span></div></div>
   } @else if (!restaurants().length) {
-    <p class="text-body-secondary text-center py-5">Vous n'avez pas encore de restaurant. Contactez l'administrateur.</p>
+    <p class="text-body-secondary text-center py-5">Vous n'avez pas encore de restaurant. <a routerLink="/restaurant-dashboard/my-restaurant">Créer mon restaurant</a></p>
   } @else {
     @if (!categories().length) {
-      <div class="alert alert-warning">Ce restaurant n'a aucune catégorie. Créez d'abord une catégorie (Entrées, Pizzas…) pour ajouter des plats.</div>
+      <div class="alert alert-warning">Ce restaurant n'a aucune catégorie. Créez d'abord une catégorie (Entrées, Pizzas…) dans <a routerLink="/restaurant-dashboard/my-restaurant">Mon restaurant</a> pour ajouter des plats.</div>
     }
 
     <div class="row g-4">

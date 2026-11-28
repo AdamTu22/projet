@@ -24,11 +24,13 @@ import { CartService } from '../../core/services/cart.service';
             <li class="nav-item"><a class="nav-link" routerLink="/restaurants" routerLinkActive="active">Restaurants</a></li>
             <ng-container *ngIf="role === 'restaurateur'">
               <li class="nav-item"><a class="nav-link" routerLink="/restaurant-dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Tableau de bord</a></li>
+              <li class="nav-item"><a class="nav-link" routerLink="/restaurant-dashboard/my-restaurant" routerLinkActive="active">Mon restaurant</a></li>
               <li class="nav-item"><a class="nav-link" routerLink="/restaurant-dashboard/manage-dishes" routerLinkActive="active">Mes plats</a></li>
               <li class="nav-item"><a class="nav-link" routerLink="/restaurant-dashboard/manage-orders" routerLinkActive="active">Commandes</a></li>
             </ng-container>
             <ng-container *ngIf="role === 'admin'">
               <li class="nav-item"><a class="nav-link" routerLink="/admin-dashboard/restaurants" routerLinkActive="active">Restaurants (admin)</a></li>
+              <li class="nav-item"><a class="nav-link" routerLink="/admin-dashboard/categories" routerLinkActive="active">Catégories</a></li>
               <li class="nav-item"><a class="nav-link" routerLink="/admin-dashboard/users" routerLinkActive="active">Utilisateurs</a></li>
               <li class="nav-item"><a class="nav-link" routerLink="/admin-dashboard/statistics" routerLinkActive="active">Statistiques</a></li>
             </ng-container>

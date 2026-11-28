@@ -6,14 +6,14 @@ const handleError = (error, res, fallbackMessage) => {
   if (error.name === "CastError") {
     return res.status(400).json({
       success: false,
-      message: "Invalid user ID"
+      message: "ID utilisateur invalide"
     });
   }
 
   if (error.code === 11000) {
     return res.status(409).json({
       success: false,
-      message: "Email already registered"
+      message: "Cet email est déjà utilisé"
     });
   }
 
@@ -44,7 +44,7 @@ const updateMe = async (req, res) => {
       if (typeof prenom !== "string" || !prenom.trim()) {
         return res.status(400).json({
           success: false,
-          message: "First name cannot be empty"
+          message: "Le prénom ne peut pas être vide"
         });
       }
       updates.prenom = prenom.trim();
@@ -54,7 +54,7 @@ const updateMe = async (req, res) => {
       if (typeof nom !== "string" || !nom.trim()) {
         return res.status(400).json({
           success: false,
-          message: "Last name cannot be empty"
+          message: "Le nom ne peut pas être vide"
         });
       }
       updates.nom = nom.trim();
@@ -64,7 +64,7 @@ const updateMe = async (req, res) => {
       if (typeof telephone !== "string" || !telephone.trim()) {
         return res.status(400).json({
           success: false,
-          message: "Phone number cannot be empty"
+          message: "Le téléphone ne peut pas être vide"
         });
       }
       updates.telephone = telephone.trim();
@@ -73,7 +73,7 @@ const updateMe = async (req, res) => {
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
-        message: "No valid fields provided for update"
+        message: "Aucun champ valide à modifier"
       });
     }
 
@@ -85,17 +85,17 @@ const updateMe = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Profile updated successfully",
+      message: "Profil mis à jour",
       user
     });
   } catch (error) {
-    return handleError(error, res, "Server error while updating profile");
+    return handleError(error, res, "Erreur serveur pendant la mise à jour du profil");
   }
 };
 
@@ -107,14 +107,14 @@ const changePassword = async (req, res) => {
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
-        message: "Current password and new password are required"
+        message: "Le mot de passe actuel et le nouveau mot de passe sont obligatoires"
       });
     }
 
     if (typeof newPassword !== "string" || newPassword.length < 8) {
       return res.status(400).json({
         success: false,
-        message: "New password must contain at least 8 characters"
+        message: "Le nouveau mot de passe doit contenir au moins 8 caractères"
       });
     }
 
@@ -124,7 +124,7 @@ const changePassword = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
@@ -133,7 +133,7 @@ const changePassword = async (req, res) => {
     if (!isValid) {
       return res.status(401).json({
         success: false,
-        message: "Current password is incorrect"
+        message: "Le mot de passe actuel est incorrect"
       });
     }
 
@@ -142,7 +142,7 @@ const changePassword = async (req, res) => {
     if (isSame) {
       return res.status(400).json({
         success: false,
-        message: "New password must be different from the current one"
+        message: "Le nouveau mot de passe doit être différent de l'actuel"
       });
     }
 
@@ -151,10 +151,10 @@ const changePassword = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Password changed successfully"
+      message: "Mot de passe modifié"
     });
   } catch (error) {
-    return handleError(error, res, "Server error while changing password");
+    return handleError(error, res, "Erreur serveur pendant le changement de mot de passe");
   }
 };
 
@@ -190,7 +190,7 @@ const getAllUsers = async (req, res) => {
       if (!["client", "restaurateur", "admin"].includes(role)) {
         return res.status(400).json({
           success: false,
-          message: "Invalid role filter"
+          message: "Filtre de rôle invalide"
         });
       }
       filter.role = role;
@@ -201,7 +201,7 @@ const getAllUsers = async (req, res) => {
       if (isActive !== "true" && isActive !== "false") {
         return res.status(400).json({
           success: false,
-          message: "isActive filter must be true or false"
+          message: "Le filtre isActive doit valoir true ou false"
         });
       }
       filter.isActive = isActive === "true";
@@ -225,7 +225,7 @@ const getAllUsers = async (req, res) => {
       users
     });
   } catch (error) {
-    return handleError(error, res, "Server error while retrieving users");
+    return handleError(error, res, "Erreur serveur pendant la lecture des utilisateurs");
   }
 };
 
@@ -237,7 +237,7 @@ const getUserById = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
@@ -246,7 +246,7 @@ const getUserById = async (req, res) => {
       user
     });
   } catch (error) {
-    return handleError(error, res, "Server error");
+    return handleError(error, res, "Erreur serveur");
   }
 };
 
@@ -266,7 +266,7 @@ const updateUser = async (req, res) => {
     if (Object.keys(allowedUpdates).length === 0) {
       return res.status(400).json({
         success: false,
-        message: "No valid fields provided for update"
+        message: "Aucun champ valide à modifier"
       });
     }
 
@@ -282,17 +282,17 @@ const updateUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "User updated successfully",
+      message: "Utilisateur mis à jour",
       user
     });
   } catch (error) {
-    return handleError(error, res, "Server error while updating user");
+    return handleError(error, res, "Erreur serveur pendant la modification de l'utilisateur");
   }
 };
 
@@ -304,7 +304,7 @@ const updateUserStatus = async (req, res) => {
     if (typeof isActive !== "boolean") {
       return res.status(400).json({
         success: false,
-        message: "isActive must be a boolean"
+        message: "isActive doit être un booléen"
       });
     }
 
@@ -312,7 +312,7 @@ const updateUserStatus = async (req, res) => {
     if (req.params.id === req.user.id && isActive === false) {
       return res.status(400).json({
         success: false,
-        message: "You cannot deactivate your own account"
+        message: "Vous ne pouvez pas désactiver votre propre compte"
       });
     }
 
@@ -325,17 +325,17 @@ const updateUserStatus = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: `User ${isActive ? "activated" : "deactivated"} successfully`,
+      message: `Utilisateur ${isActive ? "activé" : "désactivé"}`,
       user
     });
   } catch (error) {
-    return handleError(error, res, "Server error");
+    return handleError(error, res, "Erreur serveur");
   }
 };
 
@@ -346,7 +346,7 @@ const deleteUser = async (req, res) => {
     if (req.params.id === req.user.id) {
       return res.status(400).json({
         success: false,
-        message: "You cannot delete your own account"
+        message: "Vous ne pouvez pas supprimer votre propre compte"
       });
     }
 
@@ -355,16 +355,16 @@ const deleteUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "User deleted successfully"
+      message: "Utilisateur supprimé"
     });
   } catch (error) {
-    return handleError(error, res, "Server error while deleting user");
+    return handleError(error, res, "Erreur serveur pendant la suppression");
   }
 };
 
@@ -376,7 +376,7 @@ const updateUserRole = async (req, res) => {
     if (!["client", "restaurateur", "admin"].includes(role)) {
       return res.status(400).json({
         success: false,
-        message: "Role must be client, restaurateur or admin"
+        message: "Le rôle doit être client, restaurateur ou admin"
       });
     }
 
@@ -384,7 +384,7 @@ const updateUserRole = async (req, res) => {
     if (req.params.id === req.user.id) {
       return res.status(400).json({
         success: false,
-        message: "You cannot change your own role"
+        message: "Vous ne pouvez pas changer votre propre rôle"
       });
     }
 
@@ -397,7 +397,7 @@ const updateUserRole = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "Utilisateur introuvable"
       });
     }
 
@@ -407,7 +407,7 @@ const updateUserRole = async (req, res) => {
       user
     });
   } catch (error) {
-    return handleError(error, res, "Server error while changing role");
+    return handleError(error, res, "Erreur serveur pendant le changement de rôle");
   }
 };
 
